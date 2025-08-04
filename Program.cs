@@ -26,8 +26,13 @@ if (app.Environment.IsDevelopment())
     });
 }
 
+
+app.UseHttpsRedirection();
+
+app.MapControllers();
+
 // Error handling
-if (!app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment())
 {
     app.UseDeveloperExceptionPage();
 }
@@ -36,11 +41,6 @@ else
     app.UseExceptionHandler("/error");
     app.UseHsts();
 }
-
-app.UseHttpsRedirection();
-
-app.MapControllers();
-
 app.Map("/error", (HttpContext httpContext) =>
 {
     var exceptionHandler = httpContext.Features.Get<IExceptionHandlerFeature>();

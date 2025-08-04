@@ -4,10 +4,19 @@ using MyFirstApi.Models;
 
 namespace MyFirstApi.Controllers
 {
+
     [ApiController]
     [Route("api/[controller]")]
+
     public class UserController : ControllerBase
     {
+        private readonly ILogger<UserController> _logger;
+
+        public UserController(ILogger<UserController> logger)
+        {
+            _logger = logger;
+        }
+
         private static readonly List<User> users = new()
         {
             new User(1, "Hussain", 25, true),
@@ -24,7 +33,6 @@ namespace MyFirstApi.Controllers
         [HttpGet("{id}")]
         public ActionResult<User> GetById(int id)
         {
-            throw new Exception("Bad Request");
             var user = users.FirstOrDefault(u => u.Id == id);
             if (user == null) return NotFound();
             return user;
