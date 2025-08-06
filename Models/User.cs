@@ -1,4 +1,9 @@
-namespace MyFirstApi.Models
+namespace MyFirstApi.Models;
+
+public class User
 {
-    public record User(int Id, string? Name, int? Age, bool? IsStudent);
+    public int Id { get; set; }  // EF will treat this as the primary key by convention
+    public required string Name { get; set; }
+    public int Age { get; set; }
+    public bool IsStudent { get; set; }
 }
