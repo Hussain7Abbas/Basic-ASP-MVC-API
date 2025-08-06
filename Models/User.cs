@@ -1,6 +1,6 @@
 namespace MyFirstApi.Models;
 
-public class User
+public class AppUser
 {
     public int Id { get; set; }  // EF will treat this as the primary key by convention
     public required string Name { get; set; }

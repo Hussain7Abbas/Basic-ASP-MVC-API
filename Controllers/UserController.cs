@@ -18,38 +18,38 @@ public class UserController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<List<User>>> GetAll()
+    public async Task<ActionResult<List<AppUser>>> GetAll()
     {
-        return await _db.Users.ToListAsync();
+        return await _db.AppUsers.ToListAsync();
     }
 
     [HttpGet("{id}")]
-    public async Task<ActionResult<User>> Get(int id)
+    public async Task<ActionResult<AppUser>> Get(int id)
     {
-        var user = await _db.Users.FindAsync(id);
+        var user = await _db.AppUsers.FindAsync(id);
         if (user == null) return NotFound();
         return user;
     }
 
     [HttpPost]
-    public async Task<ActionResult<User>> Create(CreateUserDto createUserDto)
+    public async Task<ActionResult<AppUser>> Create(CreateAppUserDto createUserDto)
     {
-        var user = new User
+        var user = new AppUser
         {
             Name = createUserDto.Name,
             Age = createUserDto.Age,
             IsStudent = createUserDto.IsStudent
         };
 
-        _db.Users.Add(user);
+        _db.AppUsers.Add(user);
         await _db.SaveChangesAsync();
         return CreatedAtAction(nameof(Get), new { id = user.Id }, user);
     }
 
     [HttpPut("{id}")]
-    public async Task<ActionResult> Update(int id, UpdateUserDto updateUserDto)
+    public async Task<ActionResult> Update(int id, UpdateAppUserDto updateUserDto)
     {
-        var user = await _db.Users.FindAsync(id);
+        var user = await _db.AppUsers.FindAsync(id);
         if (user == null) return NotFound();
 
         if (updateUserDto.Name != null)
@@ -66,10 +66,10 @@ public class UserController : ControllerBase
     [HttpDelete("{id}")]
     public async Task<ActionResult> Delete(int id)
     {
-        var user = await _db.Users.FindAsync(id);
+        var user = await _db.AppUsers.FindAsync(id);
         if (user == null) return NotFound();
 
-        _db.Users.Remove(user);
+        _db.AppUsers.Remove(user);
         await _db.SaveChangesAsync();
         return Ok(user);
     }

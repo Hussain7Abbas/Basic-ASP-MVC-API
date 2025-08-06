@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace MyFirstApi.Dtos;
 
-public class UpdateUserDto
+public class UpdateAppUserDto
 {
   public string? Name { get; set; }
   [Range(1, 120)]

@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace MyFirstApi.Dtos;
 
-public class CreateUserDto
+public class CreateAppUserDto
 {
   [Required]
   public required string Name { get; set; }
