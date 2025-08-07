@@ -18,23 +18,23 @@ public class UserController : ControllerBase
         _db = db;
     }
 
-    [Authorize]
+    // [Authorize(AppPermissions.CanViewUser)]
     [HttpGet]
     public async Task<ActionResult<List<AppUser>>> GetAll()
     {
         return await _db.AppUsers.ToListAsync();
     }
 
-    [Authorize]
+    [Authorize(AppPermissions.CanViewUser)]
     [HttpGet("{id}")]
-    public async Task<ActionResult<AppUser>> Get(int id)
+    public async Task<ActionResult<AppUser>> Get(string id)
     {
         var user = await _db.AppUsers.FindAsync(id);
         if (user == null) return NotFound();
         return user;
     }
 
-    [Authorize]
+    [Authorize(AppPermissions.CanCreateUser)]
     [HttpPost]
     public async Task<ActionResult<AppUser>> Create(CreateAppUserDto createUserDto)
     {
@@ -50,9 +50,9 @@ public class UserController : ControllerBase
         return CreatedAtAction(nameof(Get), new { id = user.Id }, user);
     }
 
-    [Authorize]
+    [Authorize(AppPermissions.CanUpdateUser)]
     [HttpPut("{id}")]
-    public async Task<ActionResult> Update(int id, UpdateAppUserDto updateUserDto)
+    public async Task<ActionResult> Update(string id, UpdateAppUserDto updateUserDto)
     {
         var user = await _db.AppUsers.FindAsync(id);
         if (user == null) return NotFound();
@@ -68,9 +68,9 @@ public class UserController : ControllerBase
         return Ok(user);
     }
 
-    [Authorize]
+    [Authorize(AppPermissions.CanDeleteUser)]
     [HttpDelete("{id}")]
-    public async Task<ActionResult> Delete(int id)
+    public async Task<ActionResult> Delete(string id)
     {
         var user = await _db.AppUsers.FindAsync(id);
         if (user == null) return NotFound();

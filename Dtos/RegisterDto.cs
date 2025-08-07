@@ -5,8 +5,9 @@ namespace MyFirstApi.Dtos;
 public class RegisterDto
 {
   [Required]
-  [EmailAddress]
-  public required string Email { get; set; }
+  public required string UserName { get; set; }
+  [Required]
+  public required string Name { get; set; }
   [Required]
   [MinLength(8)]
   [MaxLength(64)]

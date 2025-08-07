@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MyFirstApi.Dtos;
 using MyFirstApi.Services;
+using MyFirstApi.Models;
 
 namespace MyFirstApi.Controllers;
 
@@ -11,11 +12,11 @@ namespace MyFirstApi.Controllers;
 [Route("api/[controller]")]
 public class AccountController : ControllerBase
 {
-  private readonly UserManager<IdentityUser> _userManager;
-  private readonly SignInManager<IdentityUser> _signInManager;
+  private readonly UserManager<AppUser> _userManager;
+  private readonly SignInManager<AppUser> _signInManager;
   private readonly TokenService _tokenService;
 
-  public AccountController(UserManager<IdentityUser> userManager, SignInManager<IdentityUser> signInManager, TokenService tokenService)
+  public AccountController(UserManager<AppUser> userManager, SignInManager<AppUser> signInManager, TokenService tokenService)
   {
     _userManager = userManager;
     _signInManager = signInManager;
@@ -25,7 +26,7 @@ public class AccountController : ControllerBase
   [HttpPost("register")]
   public async Task<IActionResult> Register([FromBody] RegisterDto model)
   {
-    var user = new IdentityUser { UserName = model.Email, Email = model.Email };
+    var user = new AppUser { UserName = model.UserName, Name = model.Name };
     var result = await _userManager.CreateAsync(user, model.Password);
 
     if (!result.Succeeded)
@@ -37,7 +38,7 @@ public class AccountController : ControllerBase
   [HttpPost("login")]
   public async Task<IActionResult> Login([FromBody] LoginDto model)
   {
-    var user = await _userManager.FindByEmailAsync(model.Email);
+    var user = await _userManager.FindByNameAsync(model.UserName);
     if (user == null) return Unauthorized();
 
     var result = await _signInManager.CheckPasswordSignInAsync(user, model.Password, false);
@@ -55,5 +56,55 @@ public class AccountController : ControllerBase
   {
     var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
     return Ok($"User ID from token: {userId}");
+  }
+
+  [Authorize]
+  [HttpPost("logout")]
+  public async Task<IActionResult> Logout()
+  {
+    await _signInManager.SignOutAsync();
+    return Ok("Logged out successfully");
+  }
+
+  [Authorize]
+  [HttpGet("me")]
+  public async Task<IActionResult> GetMe()
+  {
+    var user = await _userManager.GetUserAsync(User);
+    return Ok(user);
+  }
+
+  [Authorize]
+  [HttpPut("{userId}/replace-permissions")]
+  public async Task<IActionResult> ReplacePermissions([FromRoute] string userId, [FromBody] AssignPermissionsDto model)
+  {
+    var user = await _userManager.FindByIdAsync(userId);
+    if (user == null) return NotFound();
+
+    // remove all permissions
+    var permissions = await _userManager.GetClaimsAsync(user);
+    foreach (var permission in permissions)
+    {
+      await _userManager.RemoveClaimAsync(user, permission);
+    }
+
+    // add new permissions
+    foreach (var permission in model.Permissions)
+    {
+      await _userManager.AddClaimAsync(user, new Claim(ClaimTypes.Role, permission));
+    }
+
+    return Ok("Permission assigned successfully");
+  }
+
+  [Authorize]
+  [HttpGet("{userId}/permissions")]
+  public async Task<IActionResult> GetPermissions([FromRoute] string userId)
+  {
+    var user = await _userManager.FindByIdAsync(userId);
+    if (user == null) return NotFound();
+
+    var permissions = await _userManager.GetClaimsAsync(user);
+    return Ok(permissions.Select(p => p.Value).ToArray());
   }
 }

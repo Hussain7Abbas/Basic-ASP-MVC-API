@@ -1,9 +1,14 @@
+using Microsoft.AspNetCore.Identity;
+using System.Text.Json.Serialization;
+
 namespace MyFirstApi.Models;
 
-public class AppUser
+public class AppUser : IdentityUser
 {
-    public int Id { get; set; }  // EF will treat this as the primary key by convention
     public required string Name { get; set; }
-    public int Age { get; set; }
-    public bool IsStudent { get; set; }
+    public int? Age { get; set; }
+    public bool? IsStudent { get; set; }
+    [JsonIgnore]
+    public ICollection<UserPermission> Permissions { get; set; } = new List<UserPermission>();
+
 }

@@ -7,6 +7,8 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using MyFirstApi.Services;
+using MyFirstApi.Models;
+using MyFirstApi.Transformers;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,7 +21,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 // === Identity services ===
-builder.Services.AddIdentity<IdentityUser, IdentityRole>()
+builder.Services.AddIdentity<AppUser, IdentityRole>()
     .AddEntityFrameworkStores<AppDbContext>()
     .AddDefaultTokenProviders();
 
@@ -55,13 +57,27 @@ builder.Services.AddAuthentication(options =>
     };
 });
 
+var permissions = new[] { AppPermissions.CanCreateUser, AppPermissions.CanUpdateUser, AppPermissions.CanDeleteUser, AppPermissions.CanViewUser };
+builder.Services.AddAuthorization(options =>
+{
+    foreach (var permission in permissions)
+    {
+        Console.WriteLine($"🔥 Adding policy: {permission}");
+        options.AddPolicy(permission, policy =>
+            policy.RequireClaim("permission", permission));
+    }
+});
+
 builder.Services.AddScoped<TokenService>();
 
 // === controllers ===
 builder.Services.AddControllers();
 
 // === OpenAPI ===
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi("v1", options =>
+{
+    options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
+});
 
 // ===============================
 // ======= 🔥 Build App 🔥 =======
@@ -79,8 +95,9 @@ app.UseAuthorization();
 // === Seed roles ===
 using (var scope = app.Services.CreateScope())
 {
-    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
-    await DbInitializer.SeedRoles(roleManager);
+    var userManager = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+    var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await DbInitializer.SeedRootUser(userManager, dbContext);
 }
 
 // === Scalar UI ===
