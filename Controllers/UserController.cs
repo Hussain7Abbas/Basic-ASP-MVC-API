@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using MyFirstApi.Data;
 using MyFirstApi.Models;
 using MyFirstApi.Dtos;
+using Microsoft.AspNetCore.Authorization;
 
 namespace MyFirstApi.Controllers;
 
@@ -17,12 +18,14 @@ public class UserController : ControllerBase
         _db = db;
     }
 
+    [Authorize]
     [HttpGet]
     public async Task<ActionResult<List<AppUser>>> GetAll()
     {
         return await _db.AppUsers.ToListAsync();
     }
 
+    [Authorize]
     [HttpGet("{id}")]
     public async Task<ActionResult<AppUser>> Get(int id)
     {
@@ -31,6 +34,7 @@ public class UserController : ControllerBase
         return user;
     }
 
+    [Authorize]
     [HttpPost]
     public async Task<ActionResult<AppUser>> Create(CreateAppUserDto createUserDto)
     {
@@ -46,6 +50,7 @@ public class UserController : ControllerBase
         return CreatedAtAction(nameof(Get), new { id = user.Id }, user);
     }
 
+    [Authorize]
     [HttpPut("{id}")]
     public async Task<ActionResult> Update(int id, UpdateAppUserDto updateUserDto)
     {
@@ -63,6 +68,7 @@ public class UserController : ControllerBase
         return Ok(user);
     }
 
+    [Authorize]
     [HttpDelete("{id}")]
     public async Task<ActionResult> Delete(int id)
     {
