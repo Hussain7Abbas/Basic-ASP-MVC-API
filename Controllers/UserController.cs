@@ -52,7 +52,7 @@ public class UserController : ControllerBase
 
     [Authorize(AppPermissions.CanUpdateUser)]
     [HttpPut("{id}")]
-    public async Task<ActionResult> Update(string id, UpdateAppUserDto updateUserDto)
+    public async Task<ActionResult> Update([FromRoute] string id, [FromBody] UpdateAppUserDto updateUserDto)
     {
         var user = await _db.AppUsers.FindAsync(id);
         if (user == null) return NotFound();

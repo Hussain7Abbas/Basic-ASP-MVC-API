@@ -79,6 +79,20 @@ builder.Services.AddOpenApi("v1", options =>
     options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
 });
 
+// === CORS ===
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowedOrigins", policy =>
+    {
+        if (builder.Configuration["Cors:AllowedOrigins"] != null)
+        {
+            policy.WithOrigins(builder.Configuration["Cors:AllowedOrigins"]!)
+                  .AllowAnyHeader()
+                  .AllowAnyMethod();
+        }
+    });
+});
+
 // ===============================
 // ======= 🔥 Build App 🔥 =======
 // ===============================
@@ -132,5 +146,8 @@ app.Map("/error", (HttpContext httpContext) =>
     var exception = exceptionHandler?.Error;
     return Results.Problem(title: exception?.Message);
 });
+
+// === CORS ===
+app.UseCors("AllowedOrigins");
 
 app.Run();

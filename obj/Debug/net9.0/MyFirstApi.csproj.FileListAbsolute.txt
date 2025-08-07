@@ -145,3 +145,4 @@
 /home/hussain7rowad/projects/dotnet/MyFirstApi/bin/Debug/net9.0/Microsoft.IdentityModel.Protocols.OpenIdConnect.dll
 /home/hussain7rowad/projects/dotnet/MyFirstApi/bin/Debug/net9.0/Microsoft.IdentityModel.Tokens.dll
 /home/hussain7rowad/projects/dotnet/MyFirstApi/bin/Debug/net9.0/System.IdentityModel.Tokens.Jwt.dll
+/home/hussain7rowad/projects/dotnet/MyFirstApi/bin/Debug/net9.0/launchSettings.json
